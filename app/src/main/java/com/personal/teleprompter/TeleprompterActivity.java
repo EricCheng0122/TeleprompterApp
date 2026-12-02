@@ -32,7 +32,11 @@ import com.personal.teleprompter.data.TeleprompterDatabase;
 
 public class TeleprompterActivity extends AppCompatActivity {
 
-    private TextView tvContent, tvTimer;
+    private static final float DEFAULT_FONT_SIZE = 76f;
+    private static final float DEFAULT_LINE_SPACING = 1.0f;
+    private static final int DEFAULT_SCROLL_SPEED = 6;
+
+    private TextView tvContent, tvTimer, tvScriptTitle;
     private ScrollView scrollView;
     private RelativeLayout bottomBar;
     private ImageView btnPlayPause;
@@ -49,9 +53,9 @@ public class TeleprompterActivity extends AppCompatActivity {
     private boolean pausedByTouch = false;      // 触摸导致的暂停（松手要恢复）
     private long touchDownTime = 0;             // 按下时间（区分短按点击 vs 长按按住）
     private boolean touchLongHold = false;      // 是否判定为长按/滑动按住
-    private int scrollSpeed = 6;
-    private float fontSize = 76f;
-    private float lineSpacing = 1.0f;
+    private int scrollSpeed = DEFAULT_SCROLL_SPEED;
+    private float fontSize = DEFAULT_FONT_SIZE;
+    private float lineSpacing = DEFAULT_LINE_SPACING;
     private int margin = 32;
     private int delaySeconds = 0;
     private int textColor = Color.WHITE;
@@ -89,11 +93,11 @@ public class TeleprompterActivity extends AppCompatActivity {
         hideSystemUI();
 
         prefs = getSharedPreferences("tp_settings", MODE_PRIVATE);
-        fontSize = prefs.getFloat("font_size", 76f);
-        lineSpacing = prefs.getFloat("line_spacing", 1.0f);
+        fontSize = prefs.getFloat("font_size", DEFAULT_FONT_SIZE);
+        lineSpacing = prefs.getFloat("line_spacing", DEFAULT_LINE_SPACING);
         margin = prefs.getInt("margin", 32);
         delaySeconds = prefs.getInt("delay", 0);
-        scrollSpeed = prefs.getInt("speed", 6);
+        scrollSpeed = prefs.getInt("speed", DEFAULT_SCROLL_SPEED);
         isMirror = prefs.getBoolean("mirror", false);
         isHighlight = prefs.getBoolean("highlight", false);
         isBold = prefs.getBoolean("bold", false);
@@ -108,6 +112,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         db = new TeleprompterDatabase(this);
 
         initViews();
+        updateScriptTitle(getIntent().getStringExtra("name"));
         setupContent(lines);
         applySettings();
         setupControls();
@@ -133,6 +138,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         if (scriptId > 0 && db != null) {
             TeleprompterDatabase.ScriptInfo script = db.getScriptById(scriptId);
             if (script != null && script.lines != null) {
+                updateScriptTitle(script.name);
                 linesArray = script.lines.split("\n");
                 applySettings();
                 restoreReadPosition();
@@ -280,10 +286,17 @@ public class TeleprompterActivity extends AppCompatActivity {
         guideLine = findViewById(R.id.guide_line);
         progressBar = findViewById(R.id.progress_bar);
         tvProgress = findViewById(R.id.tv_progress);
+        tvScriptTitle = findViewById(R.id.tv_script_title);
         btnLandscapeLock = findViewById(R.id.btn_landscape_lock);
 
         // 滚动时更新进度条和行号
         scrollView.getViewTreeObserver().addOnScrollChangedListener(() -> updateProgress());
+    }
+
+    private void updateScriptTitle(String name) {
+        if (tvScriptTitle != null) {
+            tvScriptTitle.setText(name == null || name.trim().isEmpty() ? "未命名脚本" : name);
+        }
     }
 
     private void applyLandscapeLock() {
@@ -303,10 +316,10 @@ public class TeleprompterActivity extends AppCompatActivity {
         if (ratio > 1) ratio = 1f;
 
         // 进度条宽度
-        int barWidth = progressBar.getWidth() > 0 ? progressBar.getWidth() : scrollView.getWidth();
-        if (barWidth > 0 && progressBar.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+        int trackWidth = scrollView.getWidth();
+        if (trackWidth > 0 && progressBar.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
             RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) progressBar.getLayoutParams();
-            lp.width = (int) (barWidth * ratio);
+            lp.width = (int) (trackWidth * ratio);
             progressBar.setLayoutParams(lp);
         }
 
@@ -662,6 +675,21 @@ public class TeleprompterActivity extends AppCompatActivity {
         dv.findViewById(R.id.btn_space_plus).setOnClickListener(v -> {
             if (lineSpacing < 3.0f) { lineSpacing += 0.1f; tvSpace.setText(String.format("%.1f", lineSpacing)); applySettings(); saveSettings(); }
         });
+
+        TextView btnResetDefaults = dv.findViewById(R.id.btn_reset_defaults);
+        if (btnResetDefaults != null) {
+            btnResetDefaults.setOnClickListener(v -> {
+                fontSize = DEFAULT_FONT_SIZE;
+                lineSpacing = DEFAULT_LINE_SPACING;
+                scrollSpeed = DEFAULT_SCROLL_SPEED;
+                tvFont.setText(String.valueOf((int) fontSize));
+                tvSpace.setText(String.format(java.util.Locale.US, "%.1f", lineSpacing));
+                tvSpeed.setText(String.valueOf(scrollSpeed));
+                applySettings();
+                saveSettings();
+                Toast.makeText(this, "已恢复默认字号、行间距和速度", Toast.LENGTH_SHORT).show();
+            });
+        }
 
         // 边距
         TextView tvMargin = dv.findViewById(R.id.tv_margin_val);

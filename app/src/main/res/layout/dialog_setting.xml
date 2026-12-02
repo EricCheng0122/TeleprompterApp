@@ -132,6 +132,20 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/btn_reset_defaults"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginStart="72dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/badge_primary_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="恢复默认：76 字号 · 1.0 行距 · 6 速度"
+                android:textColor="@color/primary"
+                android:textSize="12sp" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"

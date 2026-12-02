@@ -2,7 +2,7 @@
 
 > 交接对象：Codex
 > 生成时间：2026-12-02
-> 当前版本：**v2.1.2（versionCode 24，真机适配版）**
+> 当前版本：**v2.1.3（versionCode 25，提词信息栏版）**
 > 项目路径：`C:\Users\ERIC\Documents\题词软件制作\TeleprompterApp`
 > 状态：核心功能稳定；v2.1.0 已完成构建与 Lint 校验，等待真机视觉验收
 
@@ -177,7 +177,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 │               ├── layout\   (11 个布局)
 │               ├── drawable\ (18 个矢量图标与背景)
 │               └── values\   (colors / strings / themes)
-├── Teleprompter_2.1.2_真机适配.apk      <-- 当前最新测试包（横屏设置双列布局）
+├── Teleprompter_2.1.3_提词信息栏.apk    <-- 当前最新测试包
 ├── Teleprompter_1.6.3.apk               <-- 上一稳定版（用户长期使用的版本）
 ├── Teleprompter_1.8.2_语音版.apk         <-- 已废弃的语音跟随实验版（66 MB，见 §9.3）
 ├── Teleprompter_1.5.x ~ 1.6.2.apk        <-- 历史版本
@@ -212,6 +212,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 - **v2.1.0**：统一蓝灰视觉体系；首页、列表、搜索和编辑页改用自定义标题栏；日期/脚本/搜索结果卡片重新排版；筛选改为圆角胶囊；已拍摄选项扩展为带文字的大触控区域；新建与 TXT 导入改为带文字的扩展按钮；设置弹窗按文字、滚动、配色、效果分组，并把配色改为两行三列；删除确认和设置弹窗改用 Material 风格
 - **v2.1.1**：修复 v2.1.0 首屏闪退。`ExtendedFloatingActionButton` 继承自 `MaterialButton`，不是 `FloatingActionButton`，原代码按错误类型读取导致启动时 `ClassCastException`；现已在首页和脚本列表改用正确类型
 - **v2.1.2**：真机验证首页、脚本列表和提词页无闪退；设置弹窗改用受屏幕高度约束的滚动区域，并新增横屏三列紧凑布局，解决横屏下大量选项被窗口裁切的问题
+- **v2.1.3**：提词页顶部固定显示脚本名称和当前行号；设置页增加“恢复默认”，把字号、行间距、速度恢复为 76 / 1.0 / 6；修复顶部进度条会随滚动不断缩短的问题
 
 ### 4.2 未完成
 
@@ -370,8 +371,8 @@ android {
         applicationId "com.personal.teleprompter"
         minSdk 24
         targetSdk 34
-        versionCode 24
-        versionName "2.1.2"
+        versionCode 25
+        versionName "2.1.3"
     }
     signingConfigs {
         release {
@@ -599,7 +600,7 @@ BT="/c/Users/ERIC/.trae-cn/work/6a7d225d61a622bfa3afff3d/android-sdk/build-tools
 
 | 位置 | 说法 | 实际情况 |
 |---|---|---|
-| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.1.2（versionCode 24） |
+| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.1.3（versionCode 25） |
 | 目录中的 `Teleprompter_1.8.2_语音版.apk` | 看起来像"另一个版本" | 它是**已废弃的分支**，包名不同（`.voice`），不属于正式版迭代线 |
 | `_backup_20261123\` | 看起来像完整项目备份 | 只备份了 `java/`、`res/`、`app/build.gradle`、`AndroidManifest.xml`，**不含** `build.gradle`（根）、`settings.gradle`、`local.properties`、`teleprompter.jks` |
 
@@ -665,7 +666,7 @@ git commit -m "chore: 初始化仓库，当前版本 v2.0.0"
 
 - [ ] 确认 §6.1 的 JDK / SDK / Gradle 三个路径都存在
 - [ ] 执行一次 `assembleRelease`，确认能出包（约 30 秒）
-- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.1.2
+- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.1.3
 - [ ] 检查 `TeleprompterDatabase.DB_VERSION` 是否为 2、`onUpgrade` 是否为增量
 - [ ] 确认源码中不存在 `voice` 包和 Vosk 依赖
 - [ ] 与用户确认本次改动的具体范围，再动手
