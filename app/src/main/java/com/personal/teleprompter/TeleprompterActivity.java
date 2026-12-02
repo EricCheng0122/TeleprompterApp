@@ -763,7 +763,8 @@ public class TeleprompterActivity extends AppCompatActivity {
         dialog.show();
         if (dialog.getWindow() != null) {
             int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
-            dialog.getWindow().setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.86f);
+            dialog.getWindow().setLayout(width, height);
         }
     }
 
