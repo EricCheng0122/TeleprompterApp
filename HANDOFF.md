@@ -2,7 +2,7 @@
 
 > 交接对象：Codex
 > 生成时间：2026-12-02
-> 当前版本：**v2.1.0（versionCode 22，UI 优化测试版）**
+> 当前版本：**v2.1.1（versionCode 23，UI 优化修复版）**
 > 项目路径：`C:\Users\ERIC\Documents\题词软件制作\TeleprompterApp`
 > 状态：核心功能稳定；v2.1.0 已完成构建与 Lint 校验，等待真机视觉验收
 
@@ -177,7 +177,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 │               ├── layout\   (11 个布局)
 │               ├── drawable\ (18 个矢量图标与背景)
 │               └── values\   (colors / strings / themes)
-├── Teleprompter_2.1.0_UI优化.apk        <-- 当前最新测试包（UI 优化版）
+├── Teleprompter_2.1.1_UI优化修复.apk    <-- 当前最新测试包（修复首屏闪退）
 ├── Teleprompter_1.6.3.apk               <-- 上一稳定版（用户长期使用的版本）
 ├── Teleprompter_1.8.2_语音版.apk         <-- 已废弃的语音跟随实验版（66 MB，见 §9.3）
 ├── Teleprompter_1.5.x ~ 1.6.2.apk        <-- 历史版本
@@ -210,6 +210,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 - **v1.9.0**：删除音量键绑定；脚本列表加「已拍摄」勾选；整个语音跟随模块剥离；包名/应用名回归正式版
 - **v2.0.0**：首页每日拍摄进度；列表「全部 / 只看没拍的」筛选
 - **v2.1.0**：统一蓝灰视觉体系；首页、列表、搜索和编辑页改用自定义标题栏；日期/脚本/搜索结果卡片重新排版；筛选改为圆角胶囊；已拍摄选项扩展为带文字的大触控区域；新建与 TXT 导入改为带文字的扩展按钮；设置弹窗按文字、滚动、配色、效果分组，并把配色改为两行三列；删除确认和设置弹窗改用 Material 风格
+- **v2.1.1**：修复 v2.1.0 首屏闪退。`ExtendedFloatingActionButton` 继承自 `MaterialButton`，不是 `FloatingActionButton`，原代码按错误类型读取导致启动时 `ClassCastException`；现已在首页和脚本列表改用正确类型
 
 ### 4.2 未完成
 
@@ -368,8 +369,8 @@ android {
         applicationId "com.personal.teleprompter"
         minSdk 24
         targetSdk 34
-        versionCode 22
-        versionName "2.1.0"
+        versionCode 23
+        versionName "2.1.1"
     }
     signingConfigs {
         release {
@@ -501,7 +502,7 @@ BT="/c/Users/ERIC/.trae-cn/work/6a7d225d61a622bfa3afff3d/android-sdk/build-tools
 
 ### 8.1 已知 Bug
 
-目前**没有已知的功能性 Bug**。v2.0.0 的十项业务验收标准均通过；v2.1.0 已完成 Release 构建和完整 Lint（无阻断错误），但尚未在 OPPO Reno ACE 上进行本轮视觉验收。
+目前**没有已知的功能性 Bug**。v2.0.0 的十项业务验收标准均通过；v2.1.1 已修复 v2.1.0 的扩展按钮类型转换闪退，并完成 Release 构建和完整 Lint（无阻断错误），仍需在 OPPO Reno ACE 上进行本轮视觉验收。
 
 ### 8.2 技术债（按严重程度排序）
 
@@ -597,7 +598,7 @@ BT="/c/Users/ERIC/.trae-cn/work/6a7d225d61a622bfa3afff3d/android-sdk/build-tools
 
 | 位置 | 说法 | 实际情况 |
 |---|---|---|
-| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.1.0（versionCode 22） |
+| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.1.1（versionCode 23） |
 | 目录中的 `Teleprompter_1.8.2_语音版.apk` | 看起来像"另一个版本" | 它是**已废弃的分支**，包名不同（`.voice`），不属于正式版迭代线 |
 | `_backup_20261123\` | 看起来像完整项目备份 | 只备份了 `java/`、`res/`、`app/build.gradle`、`AndroidManifest.xml`，**不含** `build.gradle`（根）、`settings.gradle`、`local.properties`、`teleprompter.jks` |
 
@@ -663,7 +664,7 @@ git commit -m "chore: 初始化仓库，当前版本 v2.0.0"
 
 - [ ] 确认 §6.1 的 JDK / SDK / Gradle 三个路径都存在
 - [ ] 执行一次 `assembleRelease`，确认能出包（约 30 秒）
-- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.1.0
+- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.1.1
 - [ ] 检查 `TeleprompterDatabase.DB_VERSION` 是否为 2、`onUpgrade` 是否为增量
 - [ ] 确认源码中不存在 `voice` 包和 Vosk 依赖
 - [ ] 与用户确认本次改动的具体范围，再动手

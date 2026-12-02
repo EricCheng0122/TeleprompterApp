@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
 import java.io.BufferedReader;
@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(MainActivity.this, SearchActivity.class));
         });
 
-        FloatingActionButton fabImport = findViewById(R.id.fab_import);
+        ExtendedFloatingActionButton fabImport = findViewById(R.id.fab_import);
         fabImport.setOnClickListener(v -> {
             openFileLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
         });

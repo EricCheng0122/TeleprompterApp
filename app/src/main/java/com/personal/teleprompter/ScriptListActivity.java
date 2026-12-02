@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
 import java.io.BufferedReader;
@@ -62,12 +62,12 @@ public class ScriptListActivity extends AppCompatActivity {
         adapter = new ScriptAdapter();
         recyclerView.setAdapter(adapter);
 
-        FloatingActionButton fabImportTxt = findViewById(R.id.fab_import_txt);
+        ExtendedFloatingActionButton fabImportTxt = findViewById(R.id.fab_import_txt);
         fabImportTxt.setOnClickListener(v -> {
             openTxtLauncher.launch(new String[]{"text/plain", "*/*"});
         });
 
-        FloatingActionButton fabNew = findViewById(R.id.fab_new);
+        ExtendedFloatingActionButton fabNew = findViewById(R.id.fab_new);
         fabNew.setOnClickListener(v -> {
             Intent intent = new Intent(ScriptListActivity.this, EditActivity.class);
             intent.putExtra("id", -1L);
