@@ -5,8 +5,12 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/card_bg"
-    android:layout_marginBottom="8dp"
-    android:padding="14dp">
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:elevation="1dp"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="15dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,8 +24,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="脚本名称"
-            android:textColor="#333333"
-            android:textSize="15sp"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:maxLines="2"
             android:ellipsize="end" />
@@ -29,13 +33,13 @@
         <TextView
             android:id="@+id/tv_search_date"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="28dp"
             android:text="0813"
-            android:textColor="#1976D2"
-            android:textSize="13sp"
-            android:background="#E3F2FD"
-            android:paddingVertical="3dp"
-            android:paddingHorizontal="8dp"
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:background="@drawable/badge_primary_bg"
+            android:gravity="center"
+            android:paddingHorizontal="9dp"
             android:layout_marginStart="8dp" />
     </LinearLayout>
 
@@ -44,18 +48,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="产品"
-        android:textColor="#888888"
+        android:textColor="@color/primary"
         android:textSize="12sp"
-        android:layout_marginTop="4dp" />
+        android:layout_marginTop="6dp" />
 
     <TextView
         android:id="@+id/tv_search_preview"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="台词预览..."
-        android:textColor="#888888"
+        android:textColor="@color/text_secondary"
         android:textSize="13sp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="7dp"
         android:maxLines="3"
         android:ellipsize="end"
         android:lineSpacingExtra="2dp" />

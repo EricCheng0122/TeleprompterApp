@@ -2,334 +2,543 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="20dp"
+    android:fillViewport="true"
     android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="16dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="文字"
-            android:textColor="#999"
+            android:layout_marginBottom="8dp"
+            android:text="文字显示"
+            android:textColor="@color/primary"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
 
-        <!-- 字号 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="6dp">
-            <TextView android:layout_width="70dp" android:layout_height="wrap_content"
-                android:text="字号" android:textColor="#333" android:textSize="14sp" />
-            <ImageView android:id="@+id/btn_font_minus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_minus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-            <TextView android:id="@+id/tv_font_val"
-                android:layout_width="0dp" android:layout_height="32dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="58" android:textColor="#333" android:textSize="15sp"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="6dp" />
-            <ImageView android:id="@+id/btn_font_plus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_plus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
+            android:background="@drawable/setting_section_bg"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-        <!-- 字号快捷预设按钮 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginStart="70dp"
-            android:layout_marginBottom="10dp"
-            android:gravity="center">
-            <TextView
-                android:id="@+id/btn_font_preset_20"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:text="20号"
-                android:textSize="12sp"
-                android:textColor="#1976D2"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:text="字号"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_font_minus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="减小字号"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_minus" />
+
+                <TextView
+                    android:id="@+id/tv_font_val"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="58"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_font_plus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="增大字号"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_plus" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="72dp"
+                android:layout_marginTop="4dp"
                 android:gravity="center"
-                android:background="@drawable/value_bg"
-                android:layout_marginEnd="4dp" />
-            <TextView
-                android:id="@+id/btn_font_preset_19"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:text="19号"
-                android:textSize="12sp"
-                android:textColor="#1976D2"
-                android:gravity="center"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="4dp" />
-            <TextView
-                android:id="@+id/btn_font_preset_17"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:text="17号"
-                android:textSize="12sp"
-                android:textColor="#1976D2"
-                android:gravity="center"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="4dp" />
-            <TextView
-                android:id="@+id/btn_font_preset_15"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:text="15号"
-                android:textSize="12sp"
-                android:textColor="#1976D2"
-                android:gravity="center"
-                android:background="@drawable/value_bg"
-                android:layout_marginStart="4dp" />
-        </LinearLayout>
+                android:orientation="horizontal">
 
-        <!-- 行间距 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-            <TextView android:layout_width="70dp" android:layout_height="wrap_content"
-                android:text="行间距" android:textColor="#333" android:textSize="14sp" />
-            <ImageView android:id="@+id/btn_space_minus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_minus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-            <TextView android:id="@+id/tv_space_val"
-                android:layout_width="0dp" android:layout_height="32dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="1.0" android:textColor="#333" android:textSize="15sp"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="6dp" />
-            <ImageView android:id="@+id/btn_space_plus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_plus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/btn_font_preset_20"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="20"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
 
-        <!-- 边距 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-            <TextView android:layout_width="70dp" android:layout_height="wrap_content"
-                android:text="边距" android:textColor="#333" android:textSize="14sp" />
-            <ImageView android:id="@+id/btn_margin_minus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_minus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-            <TextView android:id="@+id/tv_margin_val"
-                android:layout_width="0dp" android:layout_height="32dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="32" android:textColor="#333" android:textSize="15sp"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="6dp" />
-            <ImageView android:id="@+id/btn_margin_plus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_plus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/btn_font_preset_19"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="19"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
 
-        <!-- 加粗开关 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:paddingStart="70dp"
-                android:text="加粗" android:textColor="#333" android:textSize="14sp" />
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_bold"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/btn_font_preset_17"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="17"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
 
-        <View android:layout_width="match_parent" android:layout_height="1dp"
-            android:background="#E0E0E0" android:layout_marginVertical="10dp" />
+                <TextView
+                    android:id="@+id/btn_font_preset_15"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="15"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="10dp"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:text="行间距"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_space_minus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="减小行间距"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_minus" />
+
+                <TextView
+                    android:id="@+id/tv_space_val"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="1.0"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_space_plus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="增大行间距"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_plus" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:text="边距"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_margin_minus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="减小边距"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_minus" />
+
+                <TextView
+                    android:id="@+id/tv_margin_val"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="32"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_margin_plus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="增大边距"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_plus" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="72dp"
+                    android:layout_weight="1"
+                    android:text="加粗"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switch_bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:contentDescription="加粗" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="8dp"
             android:text="滚动"
-            android:textColor="#999"
+            android:textColor="@color/primary"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
 
-        <!-- 速度 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-            <TextView android:layout_width="70dp" android:layout_height="wrap_content"
-                android:text="速度" android:textColor="#333" android:textSize="14sp" />
-            <ImageView android:id="@+id/btn_speed_minus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_minus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-            <TextView android:id="@+id/tv_speed_val"
-                android:layout_width="0dp" android:layout_height="32dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="5" android:textColor="#333" android:textSize="15sp"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="6dp" />
-            <ImageView android:id="@+id/btn_speed_plus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_plus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
+            android:background="@drawable/setting_section_bg"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-        <!-- 延迟 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-            <TextView android:layout_width="70dp" android:layout_height="wrap_content"
-                android:text="延迟(秒)" android:textColor="#333" android:textSize="14sp" />
-            <ImageView android:id="@+id/btn_delay_minus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_minus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-            <TextView android:id="@+id/tv_delay_val"
-                android:layout_width="0dp" android:layout_height="32dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="0" android:textColor="#333" android:textSize="15sp"
-                android:background="@drawable/value_bg"
-                android:layout_marginHorizontal="6dp" />
-            <ImageView android:id="@+id/btn_delay_plus"
-                android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_plus" android:padding="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless" />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <View android:layout_width="match_parent" android:layout_height="1dp"
-            android:background="#E0E0E0" android:layout_marginVertical="10dp" />
+                <TextView
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:text="速度"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_speed_minus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="减慢速度"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_minus" />
+
+                <TextView
+                    android:id="@+id/tv_speed_val"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="5"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_speed_plus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="加快速度"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_plus" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:text="延迟"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_delay_minus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="减少延迟"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_minus" />
+
+                <TextView
+                    android:id="@+id/tv_delay_val"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/value_bg"
+                    android:gravity="center"
+                    android:text="0"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/btn_delay_plus"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="增加延迟"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_plus" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="8dp"
             android:text="配色"
-            android:textColor="#999"
+            android:textColor="@color/primary"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
 
-        <!-- 颜色选择 -->
         <LinearLayout
             android:id="@+id/color_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center">
+            android:background="@drawable/setting_section_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
 
-            <TextView android:id="@+id/color_white_black"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="白/黑" android:textSize="12sp"
-                android:textColor="#FFFFFF" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#000000"
-                android:layout_margin="3dp" />
-            <TextView android:id="@+id/color_white_dark"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="白/深蓝" android:textSize="12sp"
-                android:textColor="#FFFFFF" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#1A1A2E"
-                android:layout_margin="3dp" />
-            <TextView android:id="@+id/color_black_white"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="黑/白" android:textSize="12sp"
-                android:textColor="#000000" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#FFFFFF"
-                android:layout_margin="3dp" />
-            <TextView android:id="@+id/color_yellow_black"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="黄/黑" android:textSize="12sp"
-                android:textColor="#FFD54F" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#000000"
-                android:layout_margin="3dp" />
-            <TextView android:id="@+id/color_green_black"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="绿/黑" android:textSize="12sp"
-                android:textColor="#66BB6A" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#000000"
-                android:layout_margin="3dp" />
-            <TextView android:id="@+id/color_blue_white"
-                android:layout_width="0dp" android:layout_height="48dp"
-                android:layout_weight="1" android:gravity="center"
-                android:text="蓝/白" android:textSize="12sp"
-                android:textColor="#42A5F5" android:background="@drawable/color_btn_bg"
-                android:backgroundTint="#FFFFFF"
-                android:layout_margin="3dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/color_white_black"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#000000"
+                    android:gravity="center"
+                    android:text="白/黑"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/color_white_dark"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#1A1A2E"
+                    android:gravity="center"
+                    android:text="白/深蓝"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/color_black_white"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#FFFFFF"
+                    android:gravity="center"
+                    android:text="黑/白"
+                    android:textColor="#000000"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/color_yellow_black"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#000000"
+                    android:gravity="center"
+                    android:text="黄/黑"
+                    android:textColor="#FFD54F"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/color_green_black"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#000000"
+                    android:gravity="center"
+                    android:text="绿/黑"
+                    android:textColor="#66BB6A"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/color_blue_white"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/color_btn_bg"
+                    android:backgroundTint="#FFFFFF"
+                    android:gravity="center"
+                    android:text="蓝/白"
+                    android:textColor="#42A5F5"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
-
-        <View android:layout_width="match_parent" android:layout_height="1dp"
-            android:background="#E0E0E0" android:layout_marginVertical="10dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="8dp"
             android:text="效果"
-            android:textColor="#999"
+            android:textColor="@color/primary"
             android:textSize="12sp"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
 
-        <!-- 镜像开关 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="镜像模式"
-                android:textColor="#333" android:textSize="14sp" />
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_mirror"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+            android:background="@drawable/setting_section_bg"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp">
 
-        <!-- 高亮开关 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="行高亮"
-                android:textColor="#333" android:textSize="14sp" />
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_highlight"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="镜像模式"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switch_mirror"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:contentDescription="镜像模式" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="行高亮"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switch_highlight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:contentDescription="行高亮" />
+            </LinearLayout>
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

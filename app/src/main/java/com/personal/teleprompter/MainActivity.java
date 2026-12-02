@@ -1,6 +1,5 @@
 package com.personal.teleprompter;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
@@ -114,15 +114,16 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(DateVH holder, int position) {
             TeleprompterDatabase.DateInfo info = dates.get(position);
-            holder.tvDate.setText("拍摄日期：" + info.date);
-            holder.tvSummary.setText(info.scriptCount + " 个脚本  |  " + info.totalLines + " 行台词");
+            holder.tvDate.setText(info.date);
+            holder.tvSummary.setText(info.scriptCount + " 个脚本 · " + info.totalLines + " 行台词");
 
             boolean allShot = info.scriptCount > 0 && info.shotCount >= info.scriptCount;
             holder.tvShotProgress.setText(allShot
                     ? "全部拍完"
                     : "已拍 " + info.shotCount + "/" + info.scriptCount);
-            holder.tvShotProgress.setTextColor(allShot ? 0xFF2E7D32 : 0xFF1976D2);
-            holder.tvShotProgress.setBackgroundColor(allShot ? 0xFFE8F5E9 : 0xFFE3F2FD);
+            holder.tvShotProgress.setTextColor(allShot ? 0xFF2E7D32 : 0xFF2563EB);
+            holder.tvShotProgress.setBackgroundResource(
+                    allShot ? R.drawable.badge_success_bg : R.drawable.badge_primary_bg);
             if (info.actors != null && !info.actors.isEmpty()) {
                 holder.tvActors.setText("演员：" + info.actors);
                 holder.tvActors.setVisibility(View.VISIBLE);
@@ -137,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
             });
 
             holder.btnDelete.setOnClickListener(v -> {
-                new AlertDialog.Builder(MainActivity.this)
+                new MaterialAlertDialogBuilder(MainActivity.this)
                         .setTitle("删除确认")
                         .setMessage("确定删除 " + info.date + " 的所有题词吗？")
                         .setPositiveButton("删除", (d, w) -> {

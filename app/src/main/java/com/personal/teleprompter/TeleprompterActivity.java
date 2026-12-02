@@ -1,6 +1,6 @@
 package com.personal.teleprompter;
 
-import android.app.AlertDialog;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -22,9 +22,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.SwitchCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
 public class TeleprompterActivity extends AppCompatActivity {
@@ -176,7 +179,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         View contentView = LayoutInflater.from(this).inflate(R.layout.dialog_idle_warning, null);
         TextView tvMsg = contentView.findViewById(R.id.tv_idle_msg);
 
-        idleDialog = new AlertDialog.Builder(this)
+        idleDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("即将息屏")
                 .setView(contentView)
                 .setPositiveButton("取消", (d, w) -> {
@@ -608,7 +611,7 @@ public class TeleprompterActivity extends AppCompatActivity {
 
     private void showSettingsDialog() {
         View dv = LayoutInflater.from(this).inflate(R.layout.dialog_setting, null);
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("设置")
                 .setView(dv)
                 .setNegativeButton("关闭", null)
@@ -698,13 +701,14 @@ public class TeleprompterActivity extends AppCompatActivity {
                 TextView btn = dv.findViewById(colorIds[i]);
                 if (btn == null) continue;
                 if (i == selectedIdx) {
-                    // 选中：加粗边框 + ✓
-                    btn.setBackgroundResource(R.drawable.color_btn_selected_bg);
+                    // 选中态只叠加边框，保留按钮本身的配色
+                    btn.setForeground(AppCompatResources.getDrawable(
+                            TeleprompterActivity.this, R.drawable.color_btn_selected_bg));
                     if (btn.getText().length() > 0 && btn.getText().charAt(btn.getText().length() - 1) != '✓') {
                         btn.setText(btn.getText() + " ✓");
                     }
                 } else {
-                    btn.setBackgroundResource(R.drawable.color_btn_bg);
+                    btn.setForeground(null);
                     CharSequence cs = btn.getText();
                     if (cs != null && cs.length() > 0 && cs.charAt(cs.length() - 1) == '✓') {
                         btn.setText(cs.subSequence(0, cs.length() - 2));
@@ -757,6 +761,10 @@ public class TeleprompterActivity extends AppCompatActivity {
         });
 
         dialog.show();
+        if (dialog.getWindow() != null) {
+            int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.94f);
+            dialog.getWindow().setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private void saveSettings() {
@@ -802,6 +810,7 @@ public class TeleprompterActivity extends AppCompatActivity {
     }
 
     @Override
+    @SuppressLint("MissingSuperCall")
     public void onBackPressed() {
         if (isPlaying) {
             togglePlay();

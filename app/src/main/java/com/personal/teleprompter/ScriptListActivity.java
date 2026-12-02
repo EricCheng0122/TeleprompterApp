@@ -1,6 +1,5 @@
 package com.personal.teleprompter;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.net.Uri;
@@ -18,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
@@ -52,10 +52,8 @@ public class ScriptListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_script_list);
 
         date = getIntent().getStringExtra("date");
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("题词 - " + date);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
+        ((TextView) findViewById(R.id.tv_screen_title)).setText(date + " 题词");
+        findViewById(R.id.btn_screen_back).setOnClickListener(v -> finish());
 
         db = new TeleprompterDatabase(this);
 
@@ -139,7 +137,9 @@ public class ScriptListActivity extends AppCompatActivity {
     private void styleFilterChip(TextView tv, boolean selected, String text) {
         tv.setText(text);
         tv.setTextColor(selected ? 0xFFFFFFFF : 0xFF666666);
-        tv.setBackgroundColor(selected ? 0xFF1976D2 : 0xFFEEEEEE);
+        tv.setBackgroundResource(selected
+                ? R.drawable.filter_selected_bg
+                : R.drawable.filter_unselected_bg);
     }
 
     private void importTxt(Uri uri) {
@@ -212,7 +212,11 @@ public class ScriptListActivity extends AppCompatActivity {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             if (holder instanceof HeaderVH) {
                 String product = (String) items.get(position);
-                ((HeaderVH) holder).tvProduct.setText("【" + product + "】");
+                int count = 0;
+                for (int i = position + 1; i < items.size() && items.get(i) instanceof TeleprompterDatabase.ScriptInfo; i++) {
+                    count++;
+                }
+                ((HeaderVH) holder).tvProduct.setText(product + " · " + count + " 条");
             } else if (holder instanceof ScriptVH) {
                 TeleprompterDatabase.ScriptInfo script = (TeleprompterDatabase.ScriptInfo) items.get(position);
                 ScriptVH svh = (ScriptVH) holder;
@@ -271,7 +275,7 @@ public class ScriptListActivity extends AppCompatActivity {
 
                 // 长按弹出编辑/删除菜单
                 svh.itemView.setOnLongClickListener(v -> {
-                    new AlertDialog.Builder(ScriptListActivity.this)
+                    new MaterialAlertDialogBuilder(ScriptListActivity.this)
                             .setTitle(script.name)
                             .setItems(new CharSequence[]{"编辑", "删除"}, (d, which) -> {
                                 if (which == 0) {
@@ -281,7 +285,7 @@ public class ScriptListActivity extends AppCompatActivity {
                                     intent.putExtra("lines", script.lines);
                                     startActivity(intent);
                                 } else {
-                                    new AlertDialog.Builder(ScriptListActivity.this)
+                                    new MaterialAlertDialogBuilder(ScriptListActivity.this)
                                             .setTitle("删除确认")
                                             .setMessage("确定删除这个脚本吗？")
                                             .setPositiveButton("删除", (d2, w) -> {
@@ -301,13 +305,15 @@ public class ScriptListActivity extends AppCompatActivity {
 
         /** 已拍摄的条目整体变灰 + 标题加删除线，扫一眼就能区分 */
         private void applyShotStyle(ScriptVH svh, boolean shot) {
+            svh.itemView.setAlpha(shot ? 0.72f : 1f);
+            svh.cbShot.setTextColor(shot ? 0xFF8C96A6 : 0xFF5F6B7A);
             if (shot) {
-                svh.tvName.setTextColor(0xFFAAAAAA);
-                svh.tvPreview.setTextColor(0xFFBBBBBB);
+                svh.tvName.setTextColor(0xFF7C8797);
+                svh.tvPreview.setTextColor(0xFF9BA5B3);
                 svh.tvName.setPaintFlags(svh.tvName.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             } else {
-                svh.tvName.setTextColor(0xFF333333);
-                svh.tvPreview.setTextColor(0xFF888888);
+                svh.tvName.setTextColor(0xFF172033);
+                svh.tvPreview.setTextColor(0xFF5F6B7A);
                 svh.tvName.setPaintFlags(svh.tvName.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
             }
         }

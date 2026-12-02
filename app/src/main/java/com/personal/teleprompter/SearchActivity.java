@@ -118,7 +118,12 @@ public class SearchActivity extends AppCompatActivity {
             TeleprompterDatabase.SearchResult r = results.get(position);
             holder.tvName.setText(r.name);
             holder.tvDate.setText(r.date != null ? r.date : "");
-            holder.tvProduct.setText(r.product != null ? r.product : "");
+            if (r.product != null && !r.product.isEmpty()) {
+                holder.tvProduct.setText("产品 · " + r.product);
+                holder.tvProduct.setVisibility(View.VISIBLE);
+            } else {
+                holder.tvProduct.setVisibility(View.GONE);
+            }
 
             // 预览：截取前几行
             String preview = r.lines;
