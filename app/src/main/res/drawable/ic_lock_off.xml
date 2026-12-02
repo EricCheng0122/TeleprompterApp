@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 锁打开 + 横屏标识（虚线暗示未锁定） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,8h-1c0,-2.76 -2.24,-5 -5,-5 -1.17,0 -2.26,0.41 -3.13,1.12L10.66,5.1C11.03,4.74 11.5,4.5 12,4.5c1.93,0 3.5,1.57 3.5,3.5v0H18c1.1,0 2,0.9 2,2v10c0,1.1 -0.9,2 -2,2H6c-1.1,0 -2,-0.9 -2,-2V10c0,-1.1 0.9,-2 2,-2h7V6c0,-2.76 -2.24,-5 -5,-5 -0.95,0 -1.82,0.27 -2.56,0.74L7.5,3.42C8.61,2.54 10.23,2 12,2c3.31,0 6,2.69 6,6v0h0zM12,17c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z" />
+    <!-- 横屏小矩形 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M2,19h8v2H2zM14,19h8v2h-8z" />
+</vector>

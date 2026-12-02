@@ -1,0 +1,17 @@
+# Android / Gradle build outputs
+.gradle/
+build/
+app/build/
+
+# Local IDE settings and machine-specific SDK path
+.idea/
+*.iml
+local.properties
+
+# Signing material must stay on this machine and out of version control
+*.jks
+*.keystore
+
+# OS metadata
+.DS_Store
+Thumbs.db
