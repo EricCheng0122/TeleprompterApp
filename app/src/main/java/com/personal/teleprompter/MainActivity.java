@@ -30,6 +30,7 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -240,6 +241,7 @@ public class MainActivity extends AppCompatActivity {
 
         new Thread(() -> {
             int imported = 0;
+            int skippedOld = 0;
             int skippedExisting = 0;
             int failed = 0;
             String latestDate = null;
@@ -284,6 +286,10 @@ public class MainActivity extends AppCompatActivity {
                         try {
                             String raw = readText(fileUri);
                             JsonInfo info = parseJsonInfo(raw);
+                            if (isBeforeToday(info.date)) {
+                                skippedOld++;
+                                continue;
+                            }
                             if (knownDates.contains(info.date)) {
                                 skippedExisting++;
                                 continue;
@@ -307,6 +313,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             final int importedCount = imported;
+            final int skippedOldCount = skippedOld;
             final int skippedCount = skippedExisting;
             final int failedCount = failed;
             final String newestDate = latestDate;
@@ -335,21 +342,58 @@ public class MainActivity extends AppCompatActivity {
                             .show();
                     return;
                 }
-                showScanResult(importedCount, skippedCount, failedCount, newestDate);
+                showScanResult(importedCount, skippedOldCount, skippedCount, failedCount, newestDate);
             });
         }, "teleprompter-folder-scan").start();
     }
 
-    private void showScanResult(int imported, int skipped, int failed, String newestDate) {
+    private boolean isBeforeToday(String date) {
+        if (date == null || date.length() != 4) return false;
+        try {
+            int month = Integer.parseInt(date.substring(0, 2));
+            int day = Integer.parseInt(date.substring(2, 4));
+            if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+
+            Calendar today = Calendar.getInstance();
+            int todayYear = today.get(Calendar.YEAR);
+            int todayDayOfYear = today.get(Calendar.DAY_OF_YEAR);
+            int daysInYear = today.getActualMaximum(Calendar.DAY_OF_YEAR);
+
+            Calendar fileDate = Calendar.getInstance();
+            fileDate.clear();
+            fileDate.setLenient(false);
+            fileDate.set(todayYear, month - 1, day);
+            int fileDayOfYear = fileDate.get(Calendar.DAY_OF_YEAR);
+
+            // MMDD has no year. Use the nearest occurrence to handle a December-to-January wrap.
+            int delta = fileDayOfYear - todayDayOfYear;
+            int halfYear = daysInYear / 2;
+            if (delta > halfYear) {
+                delta -= daysInYear;
+            } else if (delta < -halfYear) {
+                delta += daysInYear;
+            }
+            return delta < 0;
+        } catch (Exception ignored) {
+            // Invalid dates are left to normal JSON validation.
+            return false;
+        }
+    }
+
+    private void showScanResult(int imported, int skippedOld, int skipped, int failed,
+                                String newestDate) {
         StringBuilder message = new StringBuilder();
         message.append("新增导入：").append(imported).append(" 个日期");
+        if (skippedOld > 0) {
+            message.append("\n早于今天并跳过：").append(skippedOld).append(" 个日期");
+        }
         if (skipped > 0) {
             message.append("\n已存在并跳过：").append(skipped).append(" 个日期");
         }
         if (failed > 0) {
             message.append("\n无法识别：").append(failed).append(" 个文件");
         }
-        if (imported == 0 && skipped == 0 && failed == 0) {
+        if (imported == 0 && skippedOld == 0 && skipped == 0 && failed == 0) {
             message.append("\n文件夹中没有找到 JSON 文件");
         }
 

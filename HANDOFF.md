@@ -2,9 +2,9 @@
 
 > 交接对象：Codex
 > 生成时间：2026-12-02
-> 当前版本：**v2.2.0（versionCode 26，快捷导入版）**
+> 当前版本：**v2.2.1（versionCode 27，过期扫描保护版）**
 > 项目路径：`C:\Users\ERIC\Documents\题词软件制作\TeleprompterApp`
-> 状态：核心功能稳定；v2.2.0 已完成构建与 Lint 校验，等待真机验收快捷导入
+> 状态：核心功能稳定；v2.2.1 已完成过期文件扫描保护，并进行真机验证
 
 ---
 
@@ -75,6 +75,7 @@ App 解析 JSON → 新日期直接入库；已有日期先确认是否覆盖
 | 脚本导入 | 微信等应用直接分享 JSON 到 App | 已实现（v2.2.0） |
 | 脚本导入 | 授权文件夹后扫描新日期 JSON | 已实现（v2.2.0） |
 | 脚本导入 | 扫描时自动跳过已有日期 | 已实现（v2.2.0） |
+| 脚本导入 | 扫描时自动跳过早于今天的拍摄日期 | 已实现（v2.2.1） |
 | 脚本导入 | 手动/分享导入已有日期前确认覆盖 | 已实现（v2.2.0） |
 | 脚本管理 | 按日期分组展示 | 已实现 |
 | 脚本管理 | 日期内按产品线分组 | 已实现 |
@@ -182,7 +183,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 │               ├── layout\   (11 个布局)
 │               ├── drawable\ (18 个矢量图标与背景)
 │               └── values\   (colors / strings / themes)
-├── Teleprompter_2.2.0_快捷导入.apk      <-- 当前最新测试包
+├── Teleprompter_2.2.1_过期扫描保护.apk  <-- 当前最新测试包
 ├── Teleprompter_1.6.3.apk               <-- 上一稳定版（用户长期使用的版本）
 ├── Teleprompter_1.8.2_语音版.apk         <-- 已废弃的语音跟随实验版（66 MB，见 §9.3）
 ├── Teleprompter_1.5.x ~ 1.6.2.apk        <-- 历史版本
@@ -219,6 +220,7 @@ C:\Users\ERIC\Documents\题词软件制作\
 - **v2.1.2**：真机验证首页、脚本列表和提词页无闪退；设置弹窗改用受屏幕高度约束的滚动区域，并新增横屏三列紧凑布局，解决横屏下大量选项被窗口裁切的问题
 - **v2.1.3**：提词页顶部固定显示脚本名称和当前行号；设置页增加“恢复默认”，把字号、行间距、速度恢复为 76 / 1.0 / 6；修复顶部进度条会随滚动不断缩短的问题
 - **v2.2.0**：提词播放时顶部信息栏和底部控制栏改为覆盖式自动隐藏，字幕视口恢复整屏；支持从微信等应用直接分享 JSON 到提词器；首页增加文件夹扫描，首次授权后只导入新日期并跳过已存在日期；手动/分享导入遇到已有日期时先确认再覆盖
+- **v2.2.1**：扫描时按手机当天日期判断，拍摄日期早于今天的 JSON 自动跳过；`MMDD` 采用最近日期判断以兼容跨年。2026-12-07 已按用户要求删除手机上所有早于 `1204` 的日期，保留 `1204`
 
 ### 4.2 未完成
 
@@ -368,7 +370,7 @@ private int currentLineIndexForScroll() {
 **v2.2.0 快捷导入**
 
 - **微信直接导入**：在微信文件页选择“用其他应用打开”或“分享”，选择「拍摄提词器」。App 通过 `ACTION_VIEW` / `ACTION_SEND` 接收 `content://` 文件并直接解析。
-- **文件夹扫描**：首页点击“扫描文件夹中的新 JSON”，首次通过系统文件选择器授权一个文件夹；之后点击会直接扫描该文件夹。扫描只导入数据库中不存在的新日期，已有日期自动跳过。
+- **文件夹扫描**：首页点击“扫描文件夹中的新 JSON”，首次通过系统文件选择器授权一个文件夹；之后点击会直接扫描该文件夹。扫描只导入今天及以后、且数据库中不存在的新日期；早于今天和已有日期均自动跳过。
 - **更换扫描目录**：长按首页的扫描入口重新选择文件夹。
 - **Android 限制**：微信私有缓存目录不能未经授权被其他 App 后台遍历，因此必须通过系统分享/打开 Intent，或由用户用系统文件选择器授权一个具体文件夹。App 不申请整机存储权限。
 
@@ -384,8 +386,8 @@ android {
         applicationId "com.personal.teleprompter"
         minSdk 24
         targetSdk 34
-        versionCode 26
-        versionName "2.2.0"
+        versionCode 27
+        versionName "2.2.1"
     }
     signingConfigs {
         release {
@@ -613,7 +615,7 @@ BT="/c/Users/ERIC/.trae-cn/work/6a7d225d61a622bfa3afff3d/android-sdk/build-tools
 
 | 位置 | 说法 | 实际情况 |
 |---|---|---|
-| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.2.0（versionCode 26） |
+| 用户画像 `USER.md` | "拍摄提词器 APP — 自研，迭代到 v1.6.1" | **已过时**。代码实际为 v2.2.1（versionCode 27） |
 | 目录中的 `Teleprompter_1.8.2_语音版.apk` | 看起来像"另一个版本" | 它是**已废弃的分支**，包名不同（`.voice`），不属于正式版迭代线 |
 | `_backup_20261123\` | 看起来像完整项目备份 | 只备份了 `java/`、`res/`、`app/build.gradle`、`AndroidManifest.xml`，**不含** `build.gradle`（根）、`settings.gradle`、`local.properties`、`teleprompter.jks` |
 
@@ -679,7 +681,7 @@ git commit -m "chore: 初始化仓库，当前版本 v2.0.0"
 
 - [ ] 确认 §6.1 的 JDK / SDK / Gradle 三个路径都存在
 - [ ] 执行一次 `assembleRelease`，确认能出包（约 30 秒）
-- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.2.0
+- [ ] 用 `aapt2 dump badging` 确认包名 `com.personal.teleprompter`、版本 2.2.1
 - [ ] 检查 `TeleprompterDatabase.DB_VERSION` 是否为 2、`onUpgrade` 是否为增量
 - [ ] 确认源码中不存在 `voice` 包和 Vosk 依赖
 - [ ] 与用户确认本次改动的具体范围，再动手

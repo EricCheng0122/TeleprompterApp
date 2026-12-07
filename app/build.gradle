@@ -10,8 +10,8 @@ android {
         applicationId "com.personal.teleprompter"
         minSdk 24
         targetSdk 34
-        versionCode 26
-        versionName "2.2.0"
+        versionCode 27
+        versionName "2.2.1"
     }
 
     signingConfigs {
