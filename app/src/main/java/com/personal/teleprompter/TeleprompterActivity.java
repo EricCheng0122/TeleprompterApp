@@ -39,6 +39,7 @@ public class TeleprompterActivity extends AppCompatActivity {
     private TextView tvContent, tvTimer, tvScriptTitle;
     private ScrollView scrollView;
     private RelativeLayout bottomBar;
+    private View topInfoBar;
     private ImageView btnPlayPause;
     private View guideLine;
 
@@ -281,6 +282,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         tvContent = findViewById(R.id.tv_content);
         scrollView = findViewById(R.id.scroll_view);
         bottomBar = findViewById(R.id.bottom_bar);
+        topInfoBar = findViewById(R.id.top_info_bar);
         btnPlayPause = findViewById(R.id.btn_play_pause);
         tvTimer = findViewById(R.id.tv_timer);
         guideLine = findViewById(R.id.guide_line);
@@ -385,8 +387,11 @@ public class TeleprompterActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.btn_setting)).setTextColor(barColor);
         btnPlayPause.setColorFilter(barColor);
         btnLandscapeLock.setColorFilter(barColor);
-        tvProgress.setTextColor(barColor);
-        progressBar.setBackgroundColor(barColor);
+        // 顶部信息栏始终使用深色半透明底，保证在所有配色下都清晰
+        topInfoBar.setBackgroundColor(0x66000000);
+        tvScriptTitle.setTextColor(Color.WHITE);
+        tvProgress.setTextColor(0xD9FFFFFF);
+        progressBar.setBackgroundColor(0xCCFFFFFF);
 
         // 底部加半屏额外空白，让最后一行能滚到屏幕中上方（引导线位置）
         applyBottomPaddingExtra();
@@ -597,7 +602,7 @@ public class TeleprompterActivity extends AppCompatActivity {
                 }
             }
             // 隐藏底栏
-            bottomBar.setVisibility(View.GONE);
+            hideReadingChrome();
             // 延迟启动
             if (delaySeconds > 0) {
                 Toast.makeText(this, delaySeconds + "秒后开始", Toast.LENGTH_SHORT).show();
@@ -609,7 +614,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         } else {
             btnPlayPause.setImageResource(R.drawable.ic_play);
             // 显示底栏
-            bottomBar.setVisibility(View.VISIBLE);
+            showReadingChrome();
             handler.removeCallbacks(scrollRunnable);
             handler.removeCallbacks(delayRunnable);
             handler.removeCallbacks(timerRunnable);
@@ -620,6 +625,17 @@ public class TeleprompterActivity extends AppCompatActivity {
         startTime = SystemClock.elapsedRealtime();
         handler.post(timerRunnable);
         handler.post(scrollRunnable);
+    }
+
+    /** 播放时只保留字幕，顶部脚本名和底部控制栏改为覆盖式并自动隐藏 */
+    private void hideReadingChrome() {
+        if (topInfoBar != null) topInfoBar.setVisibility(View.GONE);
+        if (bottomBar != null) bottomBar.setVisibility(View.GONE);
+    }
+
+    private void showReadingChrome() {
+        if (topInfoBar != null) topInfoBar.setVisibility(View.VISIBLE);
+        if (bottomBar != null) bottomBar.setVisibility(View.VISIBLE);
     }
 
     private void showSettingsDialog() {
@@ -846,7 +862,7 @@ public class TeleprompterActivity extends AppCompatActivity {
         } else if (bottomBar.getVisibility() == View.VISIBLE) {
             finish();
         } else {
-            bottomBar.setVisibility(View.VISIBLE);
+            showReadingChrome();
         }
     }
 }

@@ -1,9 +1,12 @@
 package com.personal.teleprompter;
 
+import android.content.ClipData;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.format.DateFormat;
+import android.provider.DocumentsContract;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,16 +24,28 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.personal.teleprompter.data.TeleprompterDatabase;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String IMPORT_PREFS = "import_settings";
+    private static final String KEY_SCAN_TREE = "scan_tree_uri";
 
     private TeleprompterDatabase db;
     private DateAdapter adapter;
     private TextView tvEmpty;
+    private View btnScanFolder;
+    private SharedPreferences importPrefs;
+    private boolean scanning;
 
     private final ActivityResultLauncher<String[]> openFileLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
@@ -39,13 +54,29 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<Uri> openFolderLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+                if (uri == null) return;
+                try {
+                    getContentResolver().takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (SecurityException ignored) {
+                    // Some document providers do not offer persistent grants.
+                }
+                importPrefs.edit().putString(KEY_SCAN_TREE, uri.toString()).apply();
+                Toast.makeText(this, "文件夹已记住，以后点击即可扫描", Toast.LENGTH_LONG).show();
+                scanFolder(uri);
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         db = new TeleprompterDatabase(this);
+        importPrefs = getSharedPreferences(IMPORT_PREFS, MODE_PRIVATE);
         tvEmpty = findViewById(R.id.tv_empty);
+        btnScanFolder = findViewById(R.id.btn_scan_folder);
 
         RecyclerView recyclerView = findViewById(R.id.recycler_dates);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -61,7 +92,24 @@ public class MainActivity extends AppCompatActivity {
             openFileLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
         });
 
+        btnScanFolder.setOnClickListener(v -> scanSavedFolder());
+        btnScanFolder.setOnLongClickListener(v -> {
+            importPrefs.edit().remove(KEY_SCAN_TREE).apply();
+            Toast.makeText(this, "请重新选择要扫描的文件夹", Toast.LENGTH_SHORT).show();
+            openFolderLauncher.launch(null);
+            return true;
+        });
+
         loadData();
+        handleIncomingImport(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        loadData();
+        handleIncomingImport(intent);
     }
 
     @Override
@@ -78,20 +126,256 @@ public class MainActivity extends AppCompatActivity {
 
     private void importJson(Uri uri) {
         try {
-            StringBuilder sb = new StringBuilder();
-            try (InputStream is = getContentResolver().openInputStream(uri);
-                 BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
+            String raw = readText(uri);
+            JsonInfo info = parseJsonInfo(raw);
+            TeleprompterDatabase.DateInfo existing = findDate(info.date);
+            if (existing == null) {
+                performJsonImport(raw, info);
+                return;
             }
 
-            int count = db.importFromJson(sb.toString());
-            Toast.makeText(this, "导入成功：" + count + " 个脚本", Toast.LENGTH_SHORT).show();
-            loadData();
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle("覆盖已有日期？")
+                    .setMessage("日期 " + info.date + " 已有 " + existing.scriptCount
+                            + " 个脚本。重新导入会覆盖当天脚本，并清除已拍摄状态。")
+                    .setPositiveButton("覆盖导入", (d, w) -> performJsonImport(raw, info))
+                    .setNegativeButton("取消", null)
+                    .show();
         } catch (Exception e) {
-            Toast.makeText(this, "导入失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "导入失败：" + readableMessage(e), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void performJsonImport(String raw, JsonInfo info) {
+        try {
+            db.importFromJson(raw);
+            loadData();
+            Toast.makeText(this, "已导入 " + info.date + "：" + info.scriptCount + " 个脚本",
+                    Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "导入失败：" + readableMessage(e), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private String readText(Uri uri) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = getContentResolver().openInputStream(uri);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    private JsonInfo parseJsonInfo(String raw) throws Exception {
+        JSONObject json = new JSONObject(raw);
+        String date = json.optString("date", "").trim();
+        JSONArray scripts = json.optJSONArray("scripts");
+        if (date.isEmpty()) throw new Exception("JSON 缺少 date 字段");
+        if (scripts == null) throw new Exception("JSON 缺少 scripts 数组");
+        return new JsonInfo(date, scripts.length());
+    }
+
+    private TeleprompterDatabase.DateInfo findDate(String date) {
+        for (TeleprompterDatabase.DateInfo info : db.getAllDates()) {
+            if (date.equals(info.date)) return info;
+        }
+        return null;
+    }
+
+    private String readableMessage(Exception e) {
+        String message = e.getMessage();
+        return message == null || message.trim().isEmpty() ? e.getClass().getSimpleName() : message;
+    }
+
+    private void handleIncomingImport(Intent intent) {
+        if (intent == null) return;
+
+        Uri uri = null;
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+            uri = intent.getData();
+        } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            uri = getSharedUri(intent);
+        }
+        if (uri == null && intent.getClipData() != null
+                && intent.getClipData().getItemCount() > 0) {
+            uri = intent.getClipData().getItemAt(0).getUri();
+        }
+
+        if (uri != null) {
+            // Consume the intent so a configuration change cannot import the same file twice.
+            setIntent(new Intent());
+            importJson(uri);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private Uri getSharedUri(Intent intent) {
+        Object stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (stream instanceof Uri) return (Uri) stream;
+        ClipData clipData = intent.getClipData();
+        if (clipData != null && clipData.getItemCount() > 0) {
+            return clipData.getItemAt(0).getUri();
+        }
+        return null;
+    }
+
+    private void scanSavedFolder() {
+        if (scanning) return;
+        String saved = importPrefs.getString(KEY_SCAN_TREE, null);
+        if (saved == null || saved.isEmpty()) {
+            openFolderLauncher.launch(null);
+            return;
+        }
+        scanFolder(Uri.parse(saved));
+    }
+
+    private void scanFolder(Uri treeUri) {
+        if (scanning) return;
+        scanning = true;
+        btnScanFolder.setEnabled(false);
+        Toast.makeText(this, "正在扫描文件夹...", Toast.LENGTH_SHORT).show();
+
+        new Thread(() -> {
+            int imported = 0;
+            int skippedExisting = 0;
+            int failed = 0;
+            String latestDate = null;
+            String fatalError = null;
+            boolean permissionLost = false;
+
+            Set<String> knownDates = new HashSet<>();
+            for (TeleprompterDatabase.DateInfo dateInfo : db.getAllDates()) {
+                knownDates.add(dateInfo.date);
+            }
+
+            try {
+                String rootId = DocumentsContract.getTreeDocumentId(treeUri);
+                Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId);
+                String[] projection = {
+                        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                        DocumentsContract.Document.COLUMN_MIME_TYPE
+                };
+
+                try (Cursor cursor = getContentResolver().query(
+                        childrenUri, projection, null, null, null)) {
+                    if (cursor == null) throw new Exception("无法读取所选文件夹");
+
+                    int idCol = cursor.getColumnIndexOrThrow(
+                            DocumentsContract.Document.COLUMN_DOCUMENT_ID);
+                    int nameCol = cursor.getColumnIndexOrThrow(
+                            DocumentsContract.Document.COLUMN_DISPLAY_NAME);
+                    int mimeCol = cursor.getColumnIndexOrThrow(
+                            DocumentsContract.Document.COLUMN_MIME_TYPE);
+
+                    while (cursor.moveToNext()) {
+                        String name = cursor.getString(nameCol);
+                        String mime = cursor.getString(mimeCol);
+                        String lowerName = name == null ? "" : name.toLowerCase(Locale.ROOT);
+                        boolean isJson = lowerName.endsWith(".json")
+                                || "application/json".equals(mime);
+                        if (!isJson) continue;
+
+                        Uri fileUri = DocumentsContract.buildDocumentUriUsingTree(
+                                treeUri, cursor.getString(idCol));
+                        try {
+                            String raw = readText(fileUri);
+                            JsonInfo info = parseJsonInfo(raw);
+                            if (knownDates.contains(info.date)) {
+                                skippedExisting++;
+                                continue;
+                            }
+
+                            db.importFromJson(raw);
+                            knownDates.add(info.date);
+                            imported++;
+                            if (latestDate == null || info.date.compareTo(latestDate) > 0) {
+                                latestDate = info.date;
+                            }
+                        } catch (Exception ignored) {
+                            failed++;
+                        }
+                    }
+                }
+            } catch (SecurityException e) {
+                permissionLost = true;
+            } catch (Exception e) {
+                fatalError = readableMessage(e);
+            }
+
+            final int importedCount = imported;
+            final int skippedCount = skippedExisting;
+            final int failedCount = failed;
+            final String newestDate = latestDate;
+            final String scanError = fatalError;
+            final boolean needFolderAgain = permissionLost;
+
+            runOnUiThread(() -> {
+                scanning = false;
+                btnScanFolder.setEnabled(true);
+                if (isFinishing() || isDestroyed()) return;
+
+                if (needFolderAgain) {
+                    importPrefs.edit().remove(KEY_SCAN_TREE).apply();
+                    Toast.makeText(this, "文件夹访问权限已失效，请重新选择",
+                            Toast.LENGTH_LONG).show();
+                    openFolderLauncher.launch(null);
+                    return;
+                }
+
+                loadData();
+                if (scanError != null) {
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("扫描失败")
+                            .setMessage(scanError)
+                            .setPositiveButton("知道了", null)
+                            .show();
+                    return;
+                }
+                showScanResult(importedCount, skippedCount, failedCount, newestDate);
+            });
+        }, "teleprompter-folder-scan").start();
+    }
+
+    private void showScanResult(int imported, int skipped, int failed, String newestDate) {
+        StringBuilder message = new StringBuilder();
+        message.append("新增导入：").append(imported).append(" 个日期");
+        if (skipped > 0) {
+            message.append("\n已存在并跳过：").append(skipped).append(" 个日期");
+        }
+        if (failed > 0) {
+            message.append("\n无法识别：").append(failed).append(" 个文件");
+        }
+        if (imported == 0 && skipped == 0 && failed == 0) {
+            message.append("\n文件夹中没有找到 JSON 文件");
+        }
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
+                .setTitle("扫描完成")
+                .setMessage(message.toString())
+                .setNegativeButton("关闭", null);
+        if (newestDate != null) {
+            builder.setPositiveButton("查看 " + newestDate, (d, w) -> {
+                Intent intent = new Intent(this, ScriptListActivity.class);
+                intent.putExtra("date", newestDate);
+                startActivity(intent);
+            });
+        } else {
+            builder.setPositiveButton("知道了", null);
+        }
+        builder.show();
+    }
+
+    private static class JsonInfo {
+        final String date;
+        final int scriptCount;
+
+        JsonInfo(String date, int scriptCount) {
+            this.date = date;
+            this.scriptCount = scriptCount;
         }
     }
 
