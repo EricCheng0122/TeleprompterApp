@@ -82,9 +82,9 @@
 
 ## 五、 构建与无损升级指南
 
-### 1. 签名文件说明（非常重要！）
-* 为安全起见，签名证书 `teleprompter.jks` 和本机路径配置 `local.properties` **不会提交到 Git 仓库**（已在 `.gitignore` 中排除）。
-* **换电脑继续开发时**：请务必将原电脑根目录下的 `teleprompter.jks` 手动拷贝到新电脑的项目根目录 `TeleprompterApp/teleprompter.jks`。只有使用同一套签名，才能通过 `adb install -r` **无损覆盖安装**，保留手机上已导入的所有剧本和已拍记录。
+### 1. 签名文件说明
+* 签名证书 `teleprompter.jks` 已直接包含在仓库根目录，方便更换电脑后直接 `git clone` 编译，无需单独拷贝证书，即可通过 `adb install -r` **无损覆盖安装**，保留手机上已导入的所有剧本和已拍记录。
+* 本机路径配置 `local.properties` 不会提交到 Git（已在 `.gitignore` 中排除），换新电脑时新建该文件指定 `sdk.dir` 即可。
 
 ### 2. 编译命令
 * **新电脑（标准环境）**：安装 JDK 17 + Android SDK（Platform 34 & Build-Tools 34.0.0），在项目根目录创建 `local.properties` 指定 `sdk.dir`，执行：

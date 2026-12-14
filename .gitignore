@@ -8,8 +8,7 @@ app/build/
 *.iml
 local.properties
 
-# Signing material must stay on this machine and out of version control
-*.jks
+# Signing material (teleprompter.jks is intentionally tracked for personal multi-PC handoff)
 *.keystore
 
 # OS metadata
