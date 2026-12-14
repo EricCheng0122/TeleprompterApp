@@ -12,9 +12,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class TeleprompterDatabase extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "teleprompter.db";
@@ -140,6 +137,7 @@ public class TeleprompterDatabase extends SQLiteOpenHelper {
         while (cursor.moveToNext()) {
             ScriptInfo info = new ScriptInfo();
             info.id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID));
+            info.date = date;
             info.name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
             info.product = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT));
             info.lines = cursor.getString(cursor.getColumnIndexOrThrow(COL_LINES));
@@ -222,9 +220,12 @@ public class TeleprompterDatabase extends SQLiteOpenHelper {
         if (cursor.moveToFirst()) {
             info = new ScriptInfo();
             info.id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID));
+            info.date = cursor.getString(cursor.getColumnIndexOrThrow(COL_DATE));
             info.name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
             info.product = cursor.getString(cursor.getColumnIndexOrThrow(COL_PRODUCT));
             info.lines = cursor.getString(cursor.getColumnIndexOrThrow(COL_LINES));
+            int shotIdx = cursor.getColumnIndex(COL_SHOT);
+            info.shot = shotIdx >= 0 && cursor.getInt(shotIdx) == 1;
         }
         cursor.close();
         return info;
@@ -264,6 +265,7 @@ public class TeleprompterDatabase extends SQLiteOpenHelper {
 
     public static class ScriptInfo {
         public long id;
+        public String date;
         public String name;
         public String product;
         public String lines; // 换行分隔的台词

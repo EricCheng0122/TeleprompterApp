@@ -124,6 +124,21 @@
             android:padding="3dp" />
 
         <TextView
+            android:id="@+id/btn_shot_next"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toStartOf="@id/btn_setting"
+            android:layout_centerVertical="true"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="10dp"
+            android:layout_marginEnd="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:text="标记已拍"
+            android:textColor="#66BB6A"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/btn_setting"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

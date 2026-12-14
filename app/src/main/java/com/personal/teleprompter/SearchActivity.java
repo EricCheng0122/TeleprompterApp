@@ -71,7 +71,7 @@ public class SearchActivity extends AppCompatActivity {
                     adapter.setResults(new ArrayList<>());
                     tvResultCount.setVisibility(View.GONE);
                     tvEmpty.setVisibility(View.VISIBLE);
-                    tvEmpty.setText("输入关键词搜索全部日期的题词");
+                    tvEmpty.setText("输入关键词搜索全部日期的提词");
                 }
             }
         });
@@ -88,7 +88,7 @@ public class SearchActivity extends AppCompatActivity {
 
         if (results.isEmpty()) {
             tvEmpty.setVisibility(View.VISIBLE);
-            tvEmpty.setText("未找到包含\"" + keyword + "\"的题词");
+            tvEmpty.setText("未找到包含\"" + keyword + "\"的提词");
             tvResultCount.setVisibility(View.GONE);
         } else {
             tvEmpty.setVisibility(View.GONE);

@@ -69,7 +69,7 @@ public class EditActivity extends AppCompatActivity {
             return;
         }
         if (TextUtils.isEmpty(content)) {
-            Toast.makeText(this, "请输入题词内容", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "请输入提词内容", Toast.LENGTH_SHORT).show();
             return;
         }
 

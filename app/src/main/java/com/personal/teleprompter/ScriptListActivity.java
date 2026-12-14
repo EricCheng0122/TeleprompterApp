@@ -52,7 +52,7 @@ public class ScriptListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_script_list);
 
         date = getIntent().getStringExtra("date");
-        ((TextView) findViewById(R.id.tv_screen_title)).setText(date + " 题词");
+        ((TextView) findViewById(R.id.tv_screen_title)).setText(date + " 提词");
         findViewById(R.id.btn_screen_back).setOnClickListener(v -> finish());
 
         db = new TeleprompterDatabase(this);
@@ -258,6 +258,7 @@ public class ScriptListActivity extends AppCompatActivity {
                 svh.itemView.setOnClickListener(v -> {
                     Intent intent = new Intent(ScriptListActivity.this, TeleprompterActivity.class);
                     intent.putExtra("id", script.id);
+                    intent.putExtra("date", date);
                     intent.putExtra("name", script.name);
                     intent.putExtra("lines", script.lines);
                     intent.putExtra("product", script.product);

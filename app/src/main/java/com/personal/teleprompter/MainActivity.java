@@ -92,6 +92,16 @@ public class MainActivity extends AppCompatActivity {
         fabImport.setOnClickListener(v -> {
             openFileLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
         });
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView rv, int dx, int dy) {
+                if (dy > 8 && fabImport.isExtended()) {
+                    fabImport.shrink();
+                } else if (dy < -8 && !fabImport.isExtended()) {
+                    fabImport.extend();
+                }
+            }
+        });
 
         btnScanFolder.setOnClickListener(v -> scanSavedFolder());
         btnScanFolder.setOnLongClickListener(v -> {
@@ -452,6 +462,14 @@ public class MainActivity extends AppCompatActivity {
             holder.tvShotProgress.setTextColor(allShot ? 0xFF2E7D32 : 0xFF2563EB);
             holder.tvShotProgress.setBackgroundResource(
                     allShot ? R.drawable.badge_success_bg : R.drawable.badge_primary_bg);
+            if (holder.pbShotProgress != null) {
+                int max = Math.max(info.scriptCount, 1);
+                int prog = Math.min(info.shotCount, max);
+                holder.pbShotProgress.setMax(max);
+                holder.pbShotProgress.setProgress(prog);
+                holder.pbShotProgress.setProgressTintList(
+                        android.content.res.ColorStateList.valueOf(allShot ? 0xFF2E7D32 : 0xFF2563EB));
+            }
             if (info.actors != null && !info.actors.isEmpty()) {
                 holder.tvActors.setText("演员：" + info.actors);
                 holder.tvActors.setVisibility(View.VISIBLE);
@@ -468,11 +486,11 @@ public class MainActivity extends AppCompatActivity {
             holder.btnDelete.setOnClickListener(v -> {
                 new MaterialAlertDialogBuilder(MainActivity.this)
                         .setTitle("删除确认")
-                        .setMessage("确定删除 " + info.date + " 的所有题词吗？")
+                        .setMessage("确定删除 " + info.date + " 的所有提词吗？")
                         .setPositiveButton("删除", (d, w) -> {
                             db.deleteByDate(info.date);
                             loadData();
-                            Toast.makeText(MainActivity.this, "已删除 " + info.date + " 的题词", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "已删除 " + info.date + " 的提词", Toast.LENGTH_SHORT).show();
                         })
                         .setNegativeButton("取消", null)
                         .show();
@@ -487,6 +505,7 @@ public class MainActivity extends AppCompatActivity {
         class DateVH extends RecyclerView.ViewHolder {
             TextView tvDate, tvSummary, tvActors, tvShotProgress;
             LinearLayout btnDelete;
+            android.widget.ProgressBar pbShotProgress;
 
             DateVH(View itemView) {
                 super(itemView);
@@ -495,6 +514,7 @@ public class MainActivity extends AppCompatActivity {
                 tvActors = itemView.findViewById(R.id.tv_actors);
                 btnDelete = itemView.findViewById(R.id.btn_delete);
                 tvShotProgress = itemView.findViewById(R.id.tv_shot_progress);
+                pbShotProgress = itemView.findViewById(R.id.pb_shot_progress);
             }
         }
     }

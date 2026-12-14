@@ -89,7 +89,7 @@
             android:layout_centerInParent="true"
             android:gravity="center"
             android:lineSpacingExtra="5dp"
-            android:text="输入关键词\n搜索全部日期的题词"
+            android:text="输入关键词\n搜索全部日期的提词"
             android:textColor="@color/text_tertiary"
             android:textSize="15sp" />
     </RelativeLayout>

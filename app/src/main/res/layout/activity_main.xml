@@ -39,13 +39,14 @@
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="26dp"
+            android:alpha="0.82"
             android:background="@drawable/search_bg"
             android:gravity="center"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="10dp"
             android:text="本地离线"
             android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -76,7 +77,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:gravity="center_vertical"
-            android:text="搜索全部日期的题词..."
+            android:text="搜索全部日期的提词..."
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 
@@ -172,7 +173,7 @@
             android:layout_centerInParent="true"
             android:gravity="center"
             android:lineSpacingExtra="6dp"
-            android:text="还没有题词内容\n点击右下角「导入 JSON」开始"
+            android:text="还没有提词内容\n点击右下角「导入 JSON」开始"
             android:textColor="@color/text_tertiary"
             android:textSize="15sp"
             android:visibility="gone" />
@@ -184,7 +185,7 @@
             android:layout_alignParentBottom="true"
             android:layout_alignParentEnd="true"
             android:layout_margin="16dp"
-            android:contentDescription="导入题词 JSON"
+            android:contentDescription="导入提词 JSON"
             android:text="导入 JSON"
             android:textColor="@android:color/white"
             app:backgroundTint="@color/primary"

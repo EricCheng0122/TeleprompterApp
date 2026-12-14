@@ -91,7 +91,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/value_bg"
                     android:gravity="center"
-                    android:text="20"
+                    android:text="60"
                     android:textColor="@color/primary"
                     android:textSize="12sp" />
 
@@ -103,7 +103,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/value_bg"
                     android:gravity="center"
-                    android:text="19"
+                    android:text="76"
                     android:textColor="@color/primary"
                     android:textSize="12sp" />
 
@@ -115,7 +115,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/value_bg"
                     android:gravity="center"
-                    android:text="17"
+                    android:text="88"
                     android:textColor="@color/primary"
                     android:textSize="12sp" />
 
@@ -127,7 +127,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/value_bg"
                     android:gravity="center"
-                    android:text="15"
+                    android:text="100"
                     android:textColor="@color/primary"
                     android:textSize="12sp" />
             </LinearLayout>

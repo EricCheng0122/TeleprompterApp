@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="题词详情"
+            android:text="提词详情"
             android:textColor="@android:color/white"
             android:textSize="20sp"
             android:textStyle="bold" />

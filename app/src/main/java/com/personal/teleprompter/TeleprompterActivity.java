@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
+import android.view.Choreographer;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -44,6 +45,8 @@ public class TeleprompterActivity extends AppCompatActivity {
     private View guideLine;
 
     private long scriptId = -1;
+    private String currentScriptName = "";
+    private String currentDate = "";
     private TeleprompterDatabase db;
 
     private boolean isPlaying = false;
@@ -69,7 +72,10 @@ public class TeleprompterActivity extends AppCompatActivity {
     private enum bgColor { BLACK, DARK, WHITE }
 
     private Handler handler;
-    private Runnable scrollRunnable;
+    private Choreographer.FrameCallback scrollFrameCallback;
+    private long lastFrameTimeNanos = 0L;
+    private float scrollRemainderPx = 0f;
+    private boolean isFrameCallbackPosted = false;
     private Runnable delayRunnable;
     private Runnable timerRunnable;
     private long startTime;
@@ -110,10 +116,20 @@ public class TeleprompterActivity extends AppCompatActivity {
         String lines = getIntent().getStringExtra("lines");
 
         scriptId = getIntent().getLongExtra("id", -1);
+        currentScriptName = getIntent().getStringExtra("name");
+        if (currentScriptName == null) currentScriptName = "";
+        currentDate = getIntent().getStringExtra("date");
+        if (currentDate == null) currentDate = "";
         db = new TeleprompterDatabase(this);
+        if (currentDate.isEmpty() && scriptId > 0) {
+            TeleprompterDatabase.ScriptInfo initial = db.getScriptById(scriptId);
+            if (initial != null && initial.date != null) {
+                currentDate = initial.date;
+            }
+        }
 
         initViews();
-        updateScriptTitle(getIntent().getStringExtra("name"));
+        updateScriptTitle(currentScriptName);
         setupContent(lines);
         applySettings();
         setupControls();
@@ -135,11 +151,17 @@ public class TeleprompterActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // 自动息屏退出后重新切回时，恢复屏幕常亮
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // 从编辑页返回后，重新加载脚本内容
         if (scriptId > 0 && db != null) {
             TeleprompterDatabase.ScriptInfo script = db.getScriptById(scriptId);
             if (script != null && script.lines != null) {
-                updateScriptTitle(script.name);
+                currentScriptName = script.name != null ? script.name : "";
+                if (script.date != null && !script.date.isEmpty()) {
+                    currentDate = script.date;
+                }
+                updateScriptTitle(currentScriptName);
                 linesArray = script.lines.split("\n");
                 applySettings();
                 restoreReadPosition();
@@ -153,6 +175,7 @@ public class TeleprompterActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         saveReadPosition();
+        stopFrameScroll();
         // 离开页面时取消定时器和弹窗，避免后台触发
         handler.removeCallbacks(idleRunnable);
         if (idleCountdownRunnable != null) {
@@ -231,7 +254,7 @@ public class TeleprompterActivity extends AppCompatActivity {
             isPlaying = false;
             btnPlayPause.setImageResource(R.drawable.ic_play);
             bottomBar.setVisibility(View.VISIBLE);
-            handler.removeCallbacks(scrollRunnable);
+            stopFrameScroll();
             handler.removeCallbacks(timerRunnable);
         }
         // 退到后台，让系统接管息屏
@@ -461,10 +484,14 @@ public class TeleprompterActivity extends AppCompatActivity {
             if (isPlaying) togglePlay();
             Intent intent = new Intent(this, EditActivity.class);
             intent.putExtra("id", scriptId);
-            intent.putExtra("name", getIntent().getStringExtra("name"));
+            intent.putExtra("name", currentScriptName);
             intent.putExtra("lines", linesArray != null ? String.join("\n", linesArray) : "");
             startActivity(intent);
         });
+        View btnShotNext = findViewById(R.id.btn_shot_next);
+        if (btnShotNext != null) {
+            btnShotNext.setOnClickListener(v -> markShotAndFinish());
+        }
         findViewById(R.id.btn_setting).setOnClickListener(v -> showSettingsDialog());
         btnPlayPause.setOnClickListener(v -> togglePlay());
 
@@ -524,7 +551,7 @@ public class TeleprompterActivity extends AppCompatActivity {
      */
     private void triggerTouchPause() {
         if (isPlaying && !touchLongHold) {
-            handler.removeCallbacks(scrollRunnable);
+            stopFrameScroll();
             pausedByTouch = true;
             touchLongHold = true;
         } else {
@@ -533,12 +560,50 @@ public class TeleprompterActivity extends AppCompatActivity {
     }
 
     /**
-     * 松手恢复滚动：直接 post scrollRunnable，不切换状态、不隐藏底栏
+     * 松手恢复滚动：直接恢复 VSync 帧回调，不切换状态、不隐藏底栏
      */
     private void resumeScrollOnly() {
         if (isPlaying) {
-            handler.post(scrollRunnable);
+            startFrameScroll();
         }
+    }
+
+    private float getScrollSpeedPxPerSec() {
+        // 保持与原 1~10 档完全一致的实际速度曲线（5 档 ≈ 165px/s，6 档 ≈ 231px/s）
+        if (scrollSpeed <= 5) {
+            return scrollSpeed * 33.0f;
+        } else {
+            return (2 + (scrollSpeed - 5)) / 0.013f;
+        }
+    }
+
+    private void startFrameScroll() {
+        if (scrollFrameCallback == null || isFrameCallbackPosted) return;
+        lastFrameTimeNanos = 0L;
+        scrollRemainderPx = 0f;
+        isFrameCallbackPosted = true;
+        Choreographer.getInstance().postFrameCallback(scrollFrameCallback);
+    }
+
+    private void stopFrameScroll() {
+        if (scrollFrameCallback != null && isFrameCallbackPosted) {
+            Choreographer.getInstance().removeFrameCallback(scrollFrameCallback);
+            isFrameCallbackPosted = false;
+        }
+        lastFrameTimeNanos = 0L;
+    }
+
+    /**
+     * 标记当前脚本为已拍，并直接返回脚本列表方便现场选下一条
+     */
+    private void markShotAndFinish() {
+        if (isPlaying) togglePlay();
+        saveReadPosition();
+        if (scriptId > 0 && db != null) {
+            db.setShot(scriptId, true);
+            Toast.makeText(this, "已标记为已拍 ✓", Toast.LENGTH_SHORT).show();
+        }
+        finish();
     }
 
     private void updateLandscapeLockIcon() {
@@ -548,30 +613,39 @@ public class TeleprompterActivity extends AppCompatActivity {
     private void setupHandlers() {
         handler = new Handler(Looper.getMainLooper());
 
-        scrollRunnable = new Runnable() {
-            @Override public void run() {
-                if (!isPlaying) return;
-                // 线性速度曲线（速度5 ≈ 167px/s，与原APP体验一致）
-                // 1档~5档：固定2px步长，间隔缩小 → 均匀加速
-                // 6档~10档：固定间隔13ms，步长递增 → 均匀加速
-                int step;
-                int delay;
-                if (scrollSpeed <= 5) {
-                    step = 2;
-                    delay = Math.max((int) Math.round(2000.0 / (scrollSpeed * 33.0)), 10);
-                } else {
-                    step = 2 + (scrollSpeed - 5); // speed6→3, speed7→4 ... speed10→7
-                    delay = 13;
+        // 使用 Choreographer 按 VSync 帧同步 + 亚像素累计位移，在 90Hz/120Hz 高刷屏上满帧丝滑滚动
+        scrollFrameCallback = new Choreographer.FrameCallback() {
+            @Override
+            public void doFrame(long frameTimeNanos) {
+                if (!isPlaying || pausedByTouch) {
+                    isFrameCallbackPosted = false;
+                    lastFrameTimeNanos = 0L;
+                    return;
                 }
-                scrollView.scrollBy(0, step);
+                if (lastFrameTimeNanos != 0L) {
+                    float dtSec = (frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000f;
+                    // 防止切后台或卡顿恢复时一次性跳太远
+                    if (dtSec > 0.05f) dtSec = 0.05f;
+                    if (dtSec > 0f) {
+                        scrollRemainderPx += getScrollSpeedPxPerSec() * dtSec;
+                        int dy = (int) scrollRemainderPx;
+                        if (dy >= 1) {
+                            scrollRemainderPx -= dy;
+                            scrollView.scrollBy(0, dy);
+                        }
+                    }
+                }
+                lastFrameTimeNanos = frameTimeNanos;
+
                 if (scrollView.getChildAt(0) != null) {
                     int max = scrollView.getChildAt(0).getHeight() - scrollView.getHeight();
                     if (scrollView.getScrollY() >= max - 5) {
+                        isFrameCallbackPosted = false;
                         togglePlay();
                         return;
                     }
                 }
-                handler.postDelayed(this, delay);
+                Choreographer.getInstance().postFrameCallback(this);
             }
         };
 
@@ -615,7 +689,7 @@ public class TeleprompterActivity extends AppCompatActivity {
             btnPlayPause.setImageResource(R.drawable.ic_play);
             // 显示底栏
             showReadingChrome();
-            handler.removeCallbacks(scrollRunnable);
+            stopFrameScroll();
             handler.removeCallbacks(delayRunnable);
             handler.removeCallbacks(timerRunnable);
         }
@@ -624,7 +698,7 @@ public class TeleprompterActivity extends AppCompatActivity {
     private void startScrollAndTimer() {
         startTime = SystemClock.elapsedRealtime();
         handler.post(timerRunnable);
-        handler.post(scrollRunnable);
+        startFrameScroll();
     }
 
     /** 播放时只保留字幕，顶部脚本名和底部控制栏改为覆盖式并自动隐藏 */
@@ -656,9 +730,9 @@ public class TeleprompterActivity extends AppCompatActivity {
             if (fontSize < 100) { fontSize += 1; tvFont.setText(String.valueOf((int) fontSize)); applySettings(); saveSettings(); }
         });
 
-        // 字号快捷按钮
+        // 字号快捷按钮（贴合 1~3 米实拍常用大字号）
         int[] presetIds = {R.id.btn_font_preset_20, R.id.btn_font_preset_19, R.id.btn_font_preset_17, R.id.btn_font_preset_15};
-        int[] presetVals = {20, 19, 17, 15};
+        int[] presetVals = {60, 76, 88, 100};
         for (int i = 0; i < presetIds.length; i++) {
             final int val = presetVals[i];
             TextView presetBtn = dv.findViewById(presetIds[i]);
@@ -837,8 +911,8 @@ public class TeleprompterActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        stopFrameScroll();
         if (handler != null) {
-            handler.removeCallbacks(scrollRunnable);
             handler.removeCallbacks(timerRunnable);
             handler.removeCallbacks(delayRunnable);
             handler.removeCallbacks(idleRunnable);
